@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <title>Business Management System</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Business Management System</h1>
+      <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#sales">Sales</a>
+        <a href="#purchases">Purchases</a>
+        <a href="#inventory">Inventory</a>
+        <a href="#history">History</a>
+      </nav>
+    </header>
+    <hr />
+
+    <main>
+      <section id="dashboard">
+        <h2>Dashboard</h2>
+        <table border="1" cellpadding="12">
+          <tr>
+            <th>Total inventory valuation</th>
+            <td id="totalInventoryValue">0</td>
+          </tr>
+          <tr>
+            <th>Total sales</th>
+            <td id="totalSales">0</td>
+          </tr>
+          <tr>
+            <th>Total profit</th>
+            <td id="totalProfit">0</td>
+          </tr>
+        </table>
+      </section>
+      <hr />
+
+      <section id="sales">
+        <h2>Sales</h2>
+        <form id="salesForm">
+          <p>
+            <label for="saleCustomer">Customer name:</label><br />
+            <input
+              type="text"
+              id="saleCustomer"
+              name="customer"
+              placeholder="Name"
+              required
+            />
+          </p>
+          <p>
+            <label for="salePhone">Phone:</label><br />
+            <input type="tel" id="salePhone" name="phone" placeholder="01++" />
+          </p>
+          <p>
+            <label for="saleProduct">Product name:</label><br />
+            <input
+              type="text"
+              id="saleProduct"
+              name="product"
+              placeholder="product"
+              required
+            />
+          </p>
+          <p>
+            <label for="saleQty">Quantity:</label><br />
+            <input
+              type="number"
+              id="saleQty"
+              name="quantity"
+              min="1"
+              step="any"
+              placeholder="kg"
+              required
+            />
+          </p>
+          <p>
+            <label for="salePrice">Price:</label><br />
+            <input
+              type="number"
+              id="salePrice"
+              name="price"
+              min="0"
+              step="any"
+              placeholder="0"
+              required
+            />
+          </p>
+          <p>
+            <label for="saleAmount">Amount:</label><br />
+            <input
+              type="number"
+              id="saleAmount"
+              name="amount"
+              placeholder="0"
+            />
+          </p>
+          <p><button type="submit">Save sale</button></p>
+        </form>
+      </section>
+      <hr />
+
+      <section id="purchases">
+        <h2>Purchases</h2>
+        <form id="purchaseForm">
+          <p>
+            <label for="purchaseProduct">Product name:</label><br />
+            <input
+              type="text"
+              id="purchaseProduct"
+              name="product"
+              placeholder="Product"
+              required
+            />
+          </p>
+          <p>
+            <label for="purchaseQty">Quantity:</label><br />
+            <input
+              type="number"
+              id="purchaseQty"
+              name="quantity"
+              min="1"
+              step="any"
+              placeholder="kg"
+              required
+            />
+          </p>
+          <p>
+            <label for="purchasePrice">Price:</label><br />
+            <input
+              type="number"
+              id="purchasePrice"
+              name="price"
+              min="0"
+              step="any"
+              placeholder="0"
+              required
+            />
+          </p>
+          <p>
+            <label for="purchaseAmount">Amount:</label><br />
+            <input
+              type="number"
+              id="purchaseAmount"
+              name="amount"
+              placeholder="0"
+            />
+          </p>
+          <p><button type="submit">Save purchase</button></p>
+        </form>
+      </section>
+      <hr />
+
+      <section id="inventory">
+        <h2>Inventory</h2>
+        <table border="1" cellpadding="8">
+          <thead>
+            <tr>
+              <th>Product name</th>
+              <th>Quantity</th>
+              <th>Avg unit price</th>
+              <th>Total Purchased</th>
+              <th>Total Sold</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody">
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <hr />
+
+      <section id="history">
+        <h2>History</h2>
+
+        <h3>Sales transactions</h3>
+        <table border="1" cellpadding="8">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Customer name</th>
+              <th>Phone</th>
+              <th>Product name</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="salesHistoryBody">
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Purchase transactions</h3>
+        <table border="1" cellpadding="8">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Product name</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseHistoryBody">
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      let state = JSON.parse(localStorage.getItem("bmsData")) || {
+        inventory: {},
+        salesHistory: [],
+        purchaseHistory: [],
+      };
+
+      const salesForm = document.getElementById("salesForm");
+      const purchaseForm = document.getElementById("purchaseForm");
+
+      const saleQtyInput = document.getElementById("saleQty");
+      const salePriceInput = document.getElementById("salePrice");
+      const saleAmountInput = document.getElementById("saleAmount");
+
+      const purchaseQtyInput = document.getElementById("purchaseQty");
+      const purchasePriceInput = document.getElementById("purchasePrice");
+      const purchaseAmountInput = document.getElementById("purchaseAmount");
+
+      function findProductKey(name) {
+        const target = name.trim().toLowerCase();
+        return Object.keys(state.inventory).find(
+          (k) => k.trim().toLowerCase() === target,
+        );
+      }
+
+      function autoCalc(qtyEl, priceEl, amountEl) {
+        const qty = parseFloat(qtyEl.value) || 0;
+        const price = parseFloat(priceEl.value) || 0;
+        if (qty > 0 && price >= 0) {
+          amountEl.value = (qty * price).toFixed(2).replace(/\.00$/, "");
+        }
+      }
+
+      saleQtyInput.addEventListener("input", () =>
+        autoCalc(saleQtyInput, salePriceInput, saleAmountInput),
+      );
+      salePriceInput.addEventListener("input", () =>
+        autoCalc(saleQtyInput, salePriceInput, saleAmountInput),
+      );
+
+      purchaseQtyInput.addEventListener("input", () =>
+        autoCalc(purchaseQtyInput, purchasePriceInput, purchaseAmountInput),
+      );
+      purchasePriceInput.addEventListener("input", () =>
+        autoCalc(purchaseQtyInput, purchasePriceInput, purchaseAmountInput),
+      );
+
+      function saveAndRender() {
+        localStorage.setItem("bmsData", JSON.stringify(state));
+        renderDashboard();
+        renderInventory();
+        renderHistory();
+      }
+
+      function getTodayDate() {
+        return new Date().toLocaleDateString("en-GB");
+      }
+
+      salesForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const customer = document.getElementById("saleCustomer").value.trim();
+        const phone = document.getElementById("salePhone").value.trim();
+        const rawProduct = document.getElementById("saleProduct").value.trim();
+        const qty = parseFloat(saleQtyInput.value) || 0;
+        const price = parseFloat(salePriceInput.value) || 0;
+        const amount =
+          saleAmountInput.value !== ""
+            ? parseFloat(saleAmountInput.value)
+            : qty * price;
+
+        if (!rawProduct || qty <= 0) return;
+
+        const existingKey = findProductKey(rawProduct);
+        const item = existingKey ? state.inventory[existingKey] : null;
+        const availableQty = item ? item.qty : 0;
+
+        if (!item || availableQty <= 0) {
+          alert(
+            `"${rawProduct}" প্রোডাক্টটি বর্তমানে স্টকে নেই! আগে Purchases থেকে স্টক যুক্ত করো।`,
+          );
+          return;
+        }
+
+        if (qty > availableQty) {
+          alert(
+            `"${existingKey}" এর স্টকে মাত্র ${availableQty} ইউনিট আছে। তুমি ${qty} ইউনিট বিক্রি করতে চাচ্ছ!`,
+          );
+          return;
+        }
+
+        const unitCost = item.avgPrice || 0;
+        const profit = amount - qty * unitCost;
+
+        item.qty -= qty;
+        item.stockOut += qty;
+
+        state.salesHistory.unshift({
+          date: getTodayDate(),
+          customer,
+          phone,
+          product: existingKey,
+          qty,
+          price,
+          amount,
+          profit,
+        });
+
+        salesForm.reset();
+        saveAndRender();
+      });
+
+      purchaseForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const rawProduct = document
+          .getElementById("purchaseProduct")
+          .value.trim();
+        const qty = parseFloat(purchaseQtyInput.value) || 0;
+        const price = parseFloat(purchasePriceInput.value) || 0;
+        const amount =
+          purchaseAmountInput.value !== ""
+            ? parseFloat(purchaseAmountInput.value)
+            : qty * price;
+
+        if (!rawProduct || qty <= 0) return;
+
+        const existingKey = findProductKey(rawProduct);
+        const productKey = existingKey || rawProduct;
+
+        if (!state.inventory[productKey]) {
+          state.inventory[productKey] = {
+            qty: 0,
+            avgPrice: 0,
+            stockIn: 0,
+            stockOut: 0,
+          };
+        }
+
+        const item = state.inventory[productKey];
+        const currentStockQty = Math.max(0, item.qty);
+        const currentTotalCost = currentStockQty * item.avgPrice;
+        const newTotalCost = currentTotalCost + amount;
+        const newQty = item.qty + qty;
+
+        item.qty = newQty;
+        item.stockIn += qty;
+        item.avgPrice = newQty > 0 ? newTotalCost / newQty : price;
+
+        state.purchaseHistory.unshift({
+          date: getTodayDate(),
+          product: productKey,
+          qty,
+          price,
+          amount,
+        });
+
+        purchaseForm.reset();
+        saveAndRender();
+      });
+
+      function renderDashboard() {
+        let totalInventoryValuation = 0;
+
+        for (const product in state.inventory) {
+          const item = state.inventory[product];
+          if (item.qty > 0) {
+            totalInventoryValuation += item.qty * item.avgPrice;
+          }
+        }
+
+        const totalSales = state.salesHistory.reduce(
+          (sum, s) => sum + (Number(s.amount) || 0),
+          0,
+        );
+        const totalProfit = state.salesHistory.reduce(
+          (sum, s) => sum + (Number(s.profit) || 0),
+          0,
+        );
+
+        document.getElementById("totalInventoryValue").textContent =
+          totalInventoryValuation.toFixed(2);
+        document.getElementById("totalSales").textContent =
+          totalSales.toFixed(2);
+        document.getElementById("totalProfit").textContent =
+          totalProfit.toFixed(2);
+      }
+
+      function renderInventory() {
+        const tbody = document.getElementById("inventoryBody");
+        tbody.innerHTML = "";
+
+        const products = Object.keys(state.inventory);
+        if (products.length === 0) {
+          tbody.innerHTML =
+            "<tr><td></td><td></td><td></td><td></td><td></td></tr>";
+          return;
+        }
+
+        products.forEach((product) => {
+          const item = state.inventory[product];
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+        <td>${product}</td>
+        <td>${item.qty}</td>
+        <td>${item.avgPrice.toFixed(2)}</td>
+        <td>${item.stockIn}</td>
+        <td>${item.stockOut}</td>
+      `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderHistory() {
+        const salesBody = document.getElementById("salesHistoryBody");
+        const purchaseBody = document.getElementById("purchaseHistoryBody");
+
+        salesBody.innerHTML = "";
+        purchaseBody.innerHTML = "";
+
+        if (state.salesHistory.length === 0) {
+          salesBody.innerHTML =
+            "<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>";
+        } else {
+          state.salesHistory.forEach((s) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+          <td>${s.date}</td>
+          <td>${s.customer}</td>
+          <td>${s.phone}</td>
+          <td>${s.product}</td>
+          <td>${s.qty}</td>
+          <td>${s.price}</td>
+          <td>${s.amount}</td>
+        `;
+            salesBody.appendChild(tr);
+          });
+        }
+
+        if (state.purchaseHistory.length === 0) {
+          purchaseBody.innerHTML =
+            "<tr><td></td><td></td><td></td><td></td><td></td></tr>";
+        } else {
+          state.purchaseHistory.forEach((p) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+          <td>${p.date}</td>
+          <td>${p.product}</td>
+          <td>${p.qty}</td>
+          <td>${p.price}</td>
+          <td>${p.amount}</td>
+        `;
+            purchaseBody.appendChild(tr);
+          });
+        }
+      }
+
+      const dashSection = document.getElementById("dashboard");
+      if (dashSection && !document.getElementById("resetDataBtn")) {
+        const btn = document.createElement("button");
+        btn.id = "resetDataBtn";
+        btn.type = "button";
+        btn.textContent = "Reset All Data";
+        btn.style.cssText =
+          "margin-top:16px;padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;";
+        btn.addEventListener("click", () => {
+          if (confirm("সব ডাটা মুছে ফেলতে চাও?")) {
+            localStorage.removeItem("bmsData");
+            state = { inventory: {}, salesHistory: [], purchaseHistory: [] };
+            saveAndRender();
+          }
+        });
+        dashSection.appendChild(btn);
+      }
+
+      saveAndRender();
+    </script>
+  </body>
+</html>
